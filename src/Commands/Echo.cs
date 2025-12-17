@@ -1,5 +1,3 @@
-
-
 class Echo : ICommand
 {
     public string Name => "echo";

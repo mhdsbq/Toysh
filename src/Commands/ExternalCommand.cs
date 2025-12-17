@@ -19,7 +19,7 @@ class ExternalCommand(string name, string type) : ICommand
         };
 
         using var proc = Process.Start(psi);
-        Console.Write(proc.StandardOutput.ReadToEnd());
+        Console.Write(proc!.StandardOutput.ReadToEnd());
         proc.WaitForExit();
     }
 }

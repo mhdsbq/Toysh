@@ -43,6 +43,7 @@ class Program
         registry.Register(new Exit());
         registry.Register(new Echo());
         registry.Register(new Type(registry));
+        registry.Register(new Pwd());
     }
 
     private static void RegisterPathCommands(CommandRegistry registry)

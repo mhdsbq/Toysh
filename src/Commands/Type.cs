@@ -1,5 +1,3 @@
-using Microsoft.Win32;
-
 class Type(CommandRegistry _registry) : ICommand
 {
     public string Name => "type";
