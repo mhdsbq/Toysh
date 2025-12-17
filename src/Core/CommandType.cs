@@ -1,6 +1,6 @@
-public enum CommandType
+public static class CommandType
 {
-    Builtin,
-    Function,
-    Alias
+    public const string Builtin = "builtin";
+    public const string Function = "function";
+    public const string Alias = "alias";
 }

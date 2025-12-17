@@ -4,7 +4,7 @@ class Echo : ICommand
 {
     public string Name => "echo";
 
-    public CommandType Type => CommandType.Builtin;
+    public string Type => CommandType.Builtin;
 
     public async Task ExecuteAsync(string[] args)
     {
