@@ -1,44 +1,42 @@
-using System.Reflection.Metadata;
 using System.Runtime.InteropServices;
 
 class Program
 {
-    private const string ExitCmd = "exit";
-    static void Main()
+    static async Task Main()
     {
+        var registry = new CommandRegistry();
+        RegisterCommands(registry);
+
         while (true)
         {
             Console.Write("$ ");
-            var cmd = Console.ReadLine();
-            if (cmd is ExitCmd)
-                break;
+            var cmdLn = Console.ReadLine();
+            var tokens = cmdLn!.Split(" ");
+            var cmdName = tokens[0];
+            var args = tokens[1..];
 
-            HandleCommand(cmd);
+            var command = registry.Resolve(cmdName);
+            if (command is null)
+            {
+                Console.WriteLine($"{cmdName}: command not found");
+                continue;
+            }
+
+            try
+            {
+                await command.ExecuteAsync(args);
+            }
+            catch (ExitException)
+            {
+                return;
+            }
         }
     }
 
-    static void HandleCommand(string? cmd)
+    private static void RegisterCommands(CommandRegistry registry)
     {
-        if (cmd is null)
-        {
-            Console.WriteLine($"{cmd}: command not found");
-            return;
-        }
-
-        var tokens = cmd.Split(" ");
-        var function = tokens[0];
-        var args = tokens[1..];
-
-        switch (function)
-        {
-            case "echo":
-                Console.WriteLine(string.Join(" ", args));
-                break;
-            default:
-                Console.WriteLine($"{cmd}: command not found");
-                break;
-        }
-
-
+        registry.Register(new Exit());
+        registry.Register(new Echo());
+        registry.Register(new Type(registry));
     }
 }
