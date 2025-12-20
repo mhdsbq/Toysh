@@ -4,13 +4,17 @@ class Cd : ICommand
 
     public string Type => CommandType.Builtin;
 
+    private const string HomeAbbr = "~";
+
     public async Task ExecuteAsync(string[] args)
     {
         var directory = args.FirstOrDefault(string.Empty);
-
+        var homeDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        directory = directory.Replace(HomeAbbr, homeDir);
+        
         if (!Directory.Exists(directory))
         {
-            Console.WriteLine($"cd: {directory}: No such file or directory");    
+            Console.WriteLine($"cd: {directory}: No such file or directory");
             return;
         }
 
