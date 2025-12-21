@@ -11,15 +11,21 @@ class ExternalCommand(string name, string type) : ICommand
         var psi = new ProcessStartInfo
         {
             FileName = Name,
-            Arguments = string.Join(' ', args),
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };
 
+        foreach(var arg in args)
+        {
+            psi.ArgumentList.Add(arg);
+        }
+
         using var proc = Process.Start(psi);
         Console.Write(proc!.StandardOutput.ReadToEnd());
         proc.WaitForExit();
     }
+
+    private string QuoteArg(string arg) => $"'{arg}'";
 }

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="codecrafters-shell.csproj" />
+  <Project Path="test/Codecrafters.Shell.Tests.csproj" />
+</Solution>

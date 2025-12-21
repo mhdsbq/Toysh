@@ -12,9 +12,10 @@ class Program
         {
             Console.Write("$ ");
             var cmdLn = Console.ReadLine();
-            var tokens = cmdLn!.Split(" ");
-            var cmdName = tokens[0];
-            var args = tokens[1..];
+            var tokens = Tokenizer.Tokenize(cmdLn!);
+            var strTokens = Expander.Expand(tokens);
+            var cmdName = strTokens[0];
+            var args = strTokens[1..];
 
             var command = registry.Resolve(cmdName);
             if (command is null)
