@@ -26,7 +26,7 @@ static class Tokenizer
                 }
             }
 
-            if (ch == '\'')
+            if (ch is '\'' or '\"')
             {
                 // End quote
                 if (quote == ch)

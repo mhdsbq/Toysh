@@ -9,6 +9,6 @@ static class Expander
 
     public static string RemoveQuote(string token)
     {
-        return token.Trim('\'').Replace("''", "");
+        return token.Trim('\'').Replace("''", "").Trim('\"').Replace("\"\"", "");
     }
 }
