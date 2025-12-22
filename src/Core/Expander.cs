@@ -4,6 +4,7 @@ static class Expander
     {
         { "~", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) },
     };
+    private static char[] DoubleQuoteEscapableChars = ['$', '`', '\\', '\"'];
 
     public static string[] Expand(string[] tokens)
     {
@@ -23,12 +24,18 @@ static class Expander
 
             if (escaped)
             {
+                if (quote is '\"' && !DoubleQuoteEscapableChars.Contains(ch)) 
+                {
+                    // In double quotes, only certain characters can be escaped
+                    expanded += '\\';
+                }
+
                 expanded += ch;
                 escaped = false;
                 continue;
             }
 
-            if (ch == '\\' && quote == '\0')
+            if (ch == '\\' && quote != '\'')
             {
                 escaped = true;
                 continue;
