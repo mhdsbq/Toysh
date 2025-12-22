@@ -1,21 +1,28 @@
 static class Tokenizer
 {
-
-    // Tokenize at non quoted whitespace.
+    // Tokenizes the command line into tokens considering quotes and escape characters.
     public static string[] Tokenize(string cmdLn)
     {
         var res = new List<string>();
 
         var token = string.Empty;
-        var quote = char.MinValue;
+        var quote = '\0';
+        var escaped = false;
         for (var i = 0; i < cmdLn.Length; i++)
         {
             var ch = cmdLn[i];
 
-            if (ch == ' ')
+            if (escaped)
             {
-                // Non Quoted => break / skip
-                if (quote is char.MinValue)
+                token += ch;
+                escaped = false;
+                continue;
+            }
+
+            if (ch is ' ' or '\t')
+            {
+                // Non quoted & non escaped => break / skip
+                if (quote is '\0')
                 {
                     if (token.Length > 0)
                     {
@@ -31,19 +38,20 @@ static class Tokenizer
                 // End quote
                 if (quote == ch)
                 {
-                    quote = char.MinValue;
+                    quote = '\0';
                 }
                 // Start quote
-                else if (quote == char.MinValue)
+                else if (quote == '\0')
                 {
                     quote = ch;
                 }
             }
 
+            escaped = ch == '\\';
             token += ch;
         }
 
-        if (token != string.Empty)
+        if (token.Length > 0)
         {
             res.Add(token);
         }

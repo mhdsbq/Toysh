@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices;
-
 class Program
 {
     static async Task Main()

@@ -38,20 +38,41 @@ public class TokenizerTests
     }
 
     [Fact]
-    public void WhenSingleQuote_ThenSpacePreserved(){
+    public void WhenSingleQuote_ThenSpacePreserved()
+    {
         AssertTokens(
-            "'hello   world'", 
+            "'hello   world'",
             "'hello   world'"
         );
     }
-    
+
     [Fact]
-    public void WhenMultipleSingleQuote_MultipleTokens(){
+    public void WhenMultipleSingleQuote_MultipleTokens()
+    {
         AssertTokens(
-            "'h i-1' 'h  i-2' 'h   i-3'", 
+            "'h i-1' 'h  i-2' 'h   i-3'",
             "'h i-1'", "'h  i-2'", "'h   i-3'"
         );
     }
+
+    [Fact]
+    public void WhenEscapeSpace_ThenSpacePreserved()
+    {
+        AssertTokens(
+            "hello\\   world",
+            "hello\\ ", "world"
+        );
+    }
+
+    [Fact]
+    public void WhenEscapeQuote_ThenQuotePreserved()
+    {
+        AssertTokens(
+            "\'\"hello world\"\'",
+            "\'\"hello world\"\'"
+        );
+    }
+
 
     private void AssertTokens(string input, params string[] expectedTokens)
     {
