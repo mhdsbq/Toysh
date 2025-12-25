@@ -6,26 +6,30 @@ class ExternalCommand(string name, string type) : ICommand
 
     public string Type { get; } = type;
 
-    public async Task ExecuteAsync(string[] args)
+    public async Task ExecuteAsync(string[] args, ExecContext context)
     {
         var psi = new ProcessStartInfo
         {
             FileName = Name,
+            RedirectStandardInput = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };
 
-        foreach(var arg in args)
+        foreach (var arg in args)
         {
             psi.ArgumentList.Add(arg);
         }
 
-        using var proc = Process.Start(psi);
-        Console.Write(proc!.StandardOutput.ReadToEnd());
-        proc.WaitForExit();
-    }
+        using var proc = Process.Start(psi)!;
 
-    private string QuoteArg(string arg) => $"'{arg}'";
+        await context.Input.CopyToAsync(proc.StandardInput.BaseStream);
+        proc.StandardInput.Close();
+
+        await proc.StandardOutput.BaseStream.CopyToAsync(context.Output);
+
+        await proc.WaitForExitAsync();
+    }
 }

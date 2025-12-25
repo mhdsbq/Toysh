@@ -1,11 +1,14 @@
-using System.Diagnostics;
+public class ExecContext
+{
+    public Stream Input { get; set; } = new MemoryStream();
+    public Stream Output { get; set; } = new MemoryStream();
+}
 
 class Executer
 {
 
     private CommandRegistry _registry;
-    private Stream _input;
-    private Stream _output;
+    private ExecContext _context = new();
 
     public Executer(CommandRegistry registry)
     {
@@ -14,15 +17,23 @@ class Executer
 
     public async Task<int> Execute(AstNode node)
     {
-        _input = new MemoryStream();
-        _output = Stream.Null;
+        _context = new ExecContext();
 
-        return node switch
+        var exitCode = node switch
         {
             CommandNode cn => await RunCommandNode(cn),
             RedirectNode rn => RunRedirectNode(rn),
             _ => throw new Exception()
         };
+
+        // Flush stream
+        _context.Output.Position = 0;
+        using var reader = new StreamReader(_context.Output);
+        var output = await reader.ReadToEndAsync();
+        if (!string.IsNullOrWhiteSpace(output))
+            Console.Write(output);
+
+        return exitCode;
     }
 
     private async Task<int> RunCommandNode(CommandNode command)
@@ -34,7 +45,7 @@ class Executer
             return 1;
         }
 
-        await cmd.ExecuteAsync(command.Args);
+        await cmd.ExecuteAsync(command.Args, _context);
         return 0;
     }
 
@@ -43,3 +54,4 @@ class Executer
         return 0;
     }
 }
+

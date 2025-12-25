@@ -4,8 +4,8 @@ class Pwd : ICommand
 
     public string Type => CommandType.Builtin;
 
-    public async Task ExecuteAsync(string[] args)
+    public async Task ExecuteAsync(string[] args, ExecContext context)
     {
-        Console.WriteLine(Directory.GetCurrentDirectory());
+        await context.Output.WriteStringAsync(Directory.GetCurrentDirectory());
     }
 }

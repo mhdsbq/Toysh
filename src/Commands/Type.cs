@@ -4,22 +4,22 @@ class Type(CommandRegistry _registry) : ICommand
 
     string ICommand.Type => CommandType.Builtin;
 
-    public async Task ExecuteAsync(string[] args)
+    public async Task ExecuteAsync(string[] args, ExecContext context)
     {
         var commandName = args.FirstOrDefault(string.Empty);
         var command = _registry.Resolve(commandName);
         if (command is null)
         {
-            Console.WriteLine($"{commandName}: not found");
+            await context.Output.WriteStringAsync($"{commandName}: not found");
             return;
         }
 
         if (command.Type is CommandType.Builtin)
         {
-            Console.WriteLine($"{command.Name} is a shell {command.Type}");
+            await context.Output.WriteStringAsync($"{command.Name} is a shell {command.Type}");
             return;
         }
 
-        Console.WriteLine($"{command.Name} is {command.Type}");
+        await context.Output.WriteStringAsync($"{command.Name} is {command.Type}");
     }
 }

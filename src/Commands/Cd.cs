@@ -1,3 +1,7 @@
+using System.Data.SqlTypes;
+using System.Text;
+using System.Text.Unicode;
+
 class Cd : ICommand
 {
     public string Name => "cd";
@@ -6,15 +10,15 @@ class Cd : ICommand
 
     private const string HomeAbbr = "~";
 
-    public async Task ExecuteAsync(string[] args)
+    public async Task ExecuteAsync(string[] args, ExecContext context)
     {
         var directory = args.FirstOrDefault(string.Empty);
         var homeDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         directory = directory.Replace(HomeAbbr, homeDir);
-        
+
         if (!Directory.Exists(directory))
         {
-            Console.WriteLine($"cd: {directory}: No such file or directory");
+            await context.Output.WriteStringAsync($"cd: {directory}: No such file or directory");
             return;
         }
 

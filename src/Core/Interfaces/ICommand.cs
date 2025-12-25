@@ -5,5 +5,5 @@ public interface ICommand
 
     public string Type { get; }
 
-    public Task ExecuteAsync(string[] args);
+    public Task ExecuteAsync(string[] args, ExecContext context);
 }
