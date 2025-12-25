@@ -4,27 +4,25 @@ class Program
     {
         var registry = new CommandRegistry();
         RegisterPathCommands(registry);
-        RegisterCommands(registry);
+        RegisterBuiltinCommands(registry);
+
+        var lexer = new Lexer();
+        var expander = new Expander();
+        var parser = new Parser();
+        var executer = new Executer(registry);
 
         while (true)
         {
             Console.Write("$ ");
-            var cmdLn = Console.ReadLine();
-            var tokens = Tokenizer.Tokenize(cmdLn!);
-            var strTokens = Expander.Expand(tokens);
-            var cmdName = strTokens[0];
-            var args = strTokens[1..];
 
-            var command = registry.Resolve(cmdName);
-            if (command is null)
-            {
-                Console.WriteLine($"{cmdName}: command not found");
-                continue;
-            }
+            var input = Console.ReadLine();
+            var tokens = lexer.Tokenize(input!);
+            tokens = expander.Expand(tokens);
+            var node = parser.Parse(tokens);
 
             try
             {
-                await command.ExecuteAsync(args);
+                await executer.Execute(node);
             }
             catch (ExitException)
             {
@@ -37,7 +35,7 @@ class Program
         }
     }
 
-    private static void RegisterCommands(CommandRegistry registry)
+    private static void RegisterBuiltinCommands(CommandRegistry registry)
     {
         registry.Register(new Exit());
         registry.Register(new Echo());
@@ -56,7 +54,7 @@ class Program
 
         var dirs = path.Split(Path.PathSeparator);
         var executableFiles = dirs.SelectMany(FileUtils.GetExecutableFiles);
-        foreach(var file in executableFiles)
+        foreach (var file in executableFiles)
         {
             registry.Register(new ExternalCommand(Path.GetFileName(file), file));
         }

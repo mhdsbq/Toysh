@@ -1,18 +1,16 @@
-static class Expander
+class Expander
 {
-    private static Dictionary<string, string> Expansions => new()
+    public Token[] Expand(Token[] tokens)
     {
-        { "~", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) },
-    };
-    private static char[] DoubleQuoteEscapableChars = ['$', '`', '\\', '\"'];
-
-    public static string[] Expand(string[] tokens)
-    {
-        return [.. tokens.Select(ExpandToken)];
+        return tokens.Select(t =>
+        {
+            if (t is WordToken wordToken)
+                return new WordToken(ExpandToken(wordToken.Value));
+            return t;
+        }).ToArray();
     }
 
-    /// Cleanup a token by removing quotes and handling escapes
-    /// Expand known patterns (like ~ to home directory): TODO
+    // TODO: Refactor method
     private static string ExpandToken(string token)
     {
         var expanded = string.Empty;
@@ -24,11 +22,8 @@ static class Expander
 
             if (escaped)
             {
-                if (quote is '\"' && !DoubleQuoteEscapableChars.Contains(ch)) 
-                {
-                    // In double quotes, only certain characters can be escaped
-                    expanded += '\\';
-                }
+                if (quote is '\"' && !"$`\\\"".Contains(ch))
+                    token += '\\';
 
                 expanded += ch;
                 escaped = false;
@@ -56,6 +51,8 @@ static class Expander
                     continue;
                 }
             }
+
+            // Perform expansions here.
 
             expanded += ch;
         }
