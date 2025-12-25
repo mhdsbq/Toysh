@@ -22,7 +22,7 @@ class Executer
         var exitCode = node switch
         {
             CommandNode cn => await RunCommandNode(cn),
-            RedirectNode rn => RunRedirectNode(rn),
+            RedirectNode rn => await RunRedirectNode(rn),
             _ => throw new Exception()
         };
 
@@ -41,7 +41,7 @@ class Executer
         var cmd = _registry.Resolve(command.Command);
         if (cmd is null)
         {
-            Console.WriteLine($"{command.Command}: command not found");
+            await _context.Output.WriteStringAsync($"{command.Command}: command not found");
             return 1;
         }
 
@@ -49,8 +49,30 @@ class Executer
         return 0;
     }
 
-    private int RunRedirectNode(RedirectNode redirect)
+    private async Task<int> RunRedirectNode(RedirectNode redirect)
     {
+        // Map the streams to file
+        var fileMode = redirect.Append ? FileMode.Append : FileMode.Create;
+        var fileStream = new FileStream(redirect.File, fileMode, FileAccess.Write);
+        if (redirect.Fd == FileDescriptor.Stdin)
+        {
+            _context.Input = fileStream;
+        }
+        else if (redirect.Fd == FileDescriptor.Stdout)
+        {
+            _context.Output = fileStream;
+        }
+
+
+        // Run the command
+        if(redirect.Left is CommandNode cmdNode)
+        {
+            await RunCommandNode(cmdNode);
+        }
+        else if(redirect.Left is RedirectNode redirectNode)
+        {
+            await RunRedirectNode(redirectNode);
+        }
         return 0;
     }
 }
