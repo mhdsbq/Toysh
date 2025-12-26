@@ -23,7 +23,7 @@ class Expander
             if (escaped)
             {
                 if (quote is '\"' && !"$`\\\"".Contains(ch))
-                    token += '\\';
+                    expanded += '\\';
 
                 expanded += ch;
                 escaped = false;

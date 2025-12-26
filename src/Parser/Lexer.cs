@@ -24,9 +24,16 @@ class Lexer
                 continue;
             }
 
+            if(ch is '\\')
+            {
+                escaped = true;
+                token.Append(Read());
+                continue;
+            }
+
             if (IsQuoted())
             {
-                if (ch is '\'' or '\"')
+                if (quote == ch)
                 {
                     quote = '\0';
                 }
