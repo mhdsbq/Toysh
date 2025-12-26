@@ -7,7 +7,6 @@ public class ExecContext
 
 class Executer
 {
-
     private CommandRegistry _registry;
     private ExecContext _context = new();
 
@@ -28,21 +27,24 @@ class Executer
         };
 
         // Flush Output stream
-        _context.Output.Position = 0;
-        if(_context.Output is MemoryStream ms && ms.Length > 0)
+        if (_context.Output is MemoryStream os && os.Length > 0)
         {
+            _context.Output.Position = 0;
             using var reader = new StreamReader(_context.Output);
             var output = await reader.ReadToEndAsync();
             if (!string.IsNullOrWhiteSpace(output))
                 Console.Write(output);
         }
-        
+
         // Flush Error stream
-        _context.Error.Position = 0;
-        using var errReader = new StreamReader(_context.Error);
-        var error = await errReader.ReadToEndAsync();
-        if (!string.IsNullOrWhiteSpace(error))
-            Console.Error.Write(error);
+        if (_context.Error is MemoryStream es && es.Length > 0)
+        {
+            _context.Error.Position = 0;
+            using var reader = new StreamReader(_context.Error);
+            var error = await reader.ReadToEndAsync();
+            if (!string.IsNullOrWhiteSpace(error))
+                Console.Error.Write(error);
+        }
 
         return exitCode;
     }
@@ -73,13 +75,17 @@ class Executer
         {
             _context.Output = fileStream;
         }
+        else if (redirect.Fd == FileDescriptor.Stderr)
+        {
+            _context.Error = fileStream;
+        }
 
         // Run the command
-        if(redirect.Left is CommandNode cmdNode)
+        if (redirect.Left is CommandNode cmdNode)
         {
             await RunCommandNode(cmdNode);
         }
-        else if(redirect.Left is RedirectNode redirectNode)
+        else if (redirect.Left is RedirectNode redirectNode)
         {
             await RunRedirectNode(redirectNode);
         }

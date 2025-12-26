@@ -83,8 +83,7 @@ class Lexer
 
     private Token TokenizeRedirection()
     {
-
-        if (token.Length > 0 && token.ToString() is not "1" or "2")
+        if (token.Length > 0 && token.ToString() is not "1" and not "2")
         {
             AddToken();
         }
