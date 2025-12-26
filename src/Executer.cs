@@ -36,6 +36,12 @@ class Executer
                 Console.Write(output);
         }
 
+        if (_context.Output is FileStream ofs)
+        {
+            await ofs.FlushAsync();
+            ofs.Close();
+        }
+
         // Flush Error stream
         if (_context.Error is MemoryStream es && es.Length > 0)
         {
@@ -44,6 +50,12 @@ class Executer
             var error = await reader.ReadToEndAsync();
             if (!string.IsNullOrWhiteSpace(error))
                 Console.Error.Write(error);
+        }
+
+        if (_context.Error is FileStream efs)
+        {
+            await efs.FlushAsync();
+            efs.Close();
         }
 
         return exitCode;
