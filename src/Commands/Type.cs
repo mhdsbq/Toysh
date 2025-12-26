@@ -10,7 +10,7 @@ class Type(CommandRegistry _registry) : ICommand
         var command = _registry.Resolve(commandName);
         if (command is null)
         {
-            await context.Output.WriteStringAsync($"{commandName}: not found");
+            await context.Error.WriteStringAsync($"{commandName}: not found");
             return;
         }
 

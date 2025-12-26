@@ -2,6 +2,7 @@ public class ExecContext
 {
     public Stream Input { get; set; } = new MemoryStream();
     public Stream Output { get; set; } = new MemoryStream();
+    public Stream Error { get; set; } = new MemoryStream();
 }
 
 class Executer
@@ -26,12 +27,22 @@ class Executer
             _ => throw new Exception()
         };
 
-        // Flush stream
+        // Flush Output stream
         _context.Output.Position = 0;
-        using var reader = new StreamReader(_context.Output);
-        var output = await reader.ReadToEndAsync();
-        if (!string.IsNullOrWhiteSpace(output))
-            Console.Write(output);
+        if(_context.Output is MemoryStream ms && ms.Length > 0)
+        {
+            using var reader = new StreamReader(_context.Output);
+            var output = await reader.ReadToEndAsync();
+            if (!string.IsNullOrWhiteSpace(output))
+                Console.Write(output);
+        }
+        
+        // Flush Error stream
+        _context.Error.Position = 0;
+        using var errReader = new StreamReader(_context.Error);
+        var error = await errReader.ReadToEndAsync();
+        if (!string.IsNullOrWhiteSpace(error))
+            Console.Error.Write(error);
 
         return exitCode;
     }
@@ -41,7 +52,7 @@ class Executer
         var cmd = _registry.Resolve(command.Command);
         if (cmd is null)
         {
-            await _context.Output.WriteStringAsync($"{command.Command}: command not found");
+            await _context.Error.WriteStringAsync($"{command.Command}: command not found");
             return 1;
         }
 
@@ -62,7 +73,6 @@ class Executer
         {
             _context.Output = fileStream;
         }
-
 
         // Run the command
         if(redirect.Left is CommandNode cmdNode)

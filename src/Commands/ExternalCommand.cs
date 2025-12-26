@@ -29,7 +29,8 @@ class ExternalCommand(string name, string type) : ICommand
         proc.StandardInput.Close();
 
         await proc.StandardOutput.BaseStream.CopyToAsync(context.Output);
-
+        await proc.StandardError.BaseStream.CopyToAsync(context.Error);
+        
         await proc.WaitForExitAsync();
     }
 }

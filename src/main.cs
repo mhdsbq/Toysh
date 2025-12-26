@@ -28,10 +28,6 @@ class Program
             {
                 return;
             }
-            catch
-            {
-                continue;
-            }
         }
     }
 

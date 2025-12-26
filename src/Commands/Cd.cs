@@ -18,7 +18,7 @@ class Cd : ICommand
 
         if (!Directory.Exists(directory))
         {
-            await context.Output.WriteStringAsync($"cd: {directory}: No such file or directory");
+            await context.Error.WriteStringAsync($"cd: {directory}: No such file or directory");
             return;
         }
 
