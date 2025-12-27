@@ -28,8 +28,8 @@ class ExternalCommand(string name, string type) : ICommand
         await context.Input.CopyToAsync(proc.StandardInput.BaseStream);
         proc.StandardInput.Close();
 
-        using var writer = new StreamWriter(context.Output) { AutoFlush = true };
-        using var errorWriter = new StreamWriter(context.Error) { AutoFlush = true };
+        using var writer = new StreamWriter(context.Output, leaveOpen: true) { AutoFlush = true };
+        using var errorWriter = new StreamWriter(context.Error, leaveOpen: true) { AutoFlush = true };
 
         await proc.StandardOutput.BaseStream.CopyToAsync(writer.BaseStream);
         await proc.StandardError.BaseStream.CopyToAsync(errorWriter.BaseStream);

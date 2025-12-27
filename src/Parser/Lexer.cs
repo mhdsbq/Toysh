@@ -24,7 +24,7 @@ class Lexer
                 continue;
             }
 
-            if(ch is '\\')
+            if (ch is '\\')
             {
                 escaped = true;
                 token.Append(Read());
@@ -63,7 +63,7 @@ class Lexer
                 var tok = ch switch
                 {
                     '>' or '<' => TokenizeRedirection(),
-                    '|' => throw new NotImplementedException(),
+                    '|' => TokenizePipe(),
                     '&' => throw new NotImplementedException(),
                     _ => throw new InvalidOperationException()
                 };
@@ -110,6 +110,15 @@ class Lexer
         }
 
         throw new InvalidOperationException();
+    }
+
+    public Token TokenizePipe()
+    {
+        if (token.Length > 0)
+            AddToken();
+
+        Read();
+        return new PipeToken();
     }
 
     private void AddToken(Token? tok = null)

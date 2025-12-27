@@ -13,8 +13,15 @@ class Parser
 
     private AstNode ParsePipe()
     {
-        return ParseLogical();
-        // TODO: Implement
+        var node = ParseLogical();
+
+        while (Peek() is PipeToken)
+        {
+            Read<PipeToken>();
+            node = new PipeNode(node, ParseLogical());
+        }
+
+        return node;
     }
 
     private AstNode ParseLogical()

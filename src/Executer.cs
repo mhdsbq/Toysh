@@ -21,6 +21,7 @@ class Executer
         {
             CommandNode cn => await RunCommandNode(cn),
             RedirectNode rn => await RunRedirectNode(rn),
+            PipeNode pn => await RunPipeNode(pn),
             _ => throw new Exception()
         };
 
@@ -72,6 +73,30 @@ class Executer
         {
             await RunRedirectNode(redirectNode);
         }
+        return 0;
+    }
+
+    private async Task<int> RunPipeNode(PipeNode pipe)
+    {
+        using var ms = new MemoryStream();
+        var leftContext = new CommandContext
+        {
+            Output = ms
+        };
+
+        await RunCommandNode((CommandNode)pipe.Left, leftContext);
+
+        ms.Seek(0, SeekOrigin.Begin);
+
+        var rightContext = new CommandContext
+        {
+            Input = ms,
+            Output = Console.OpenStandardOutput(),
+            Error = Console.OpenStandardError()
+        };
+
+        await RunCommandNode((CommandNode)pipe.Right, rightContext);
+
         return 0;
     }
 }
