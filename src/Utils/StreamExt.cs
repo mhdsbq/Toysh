@@ -6,5 +6,6 @@ public static class StreamExt
     {
         var buffer = Encoding.UTF8.GetBytes(s + '\n');
         await stream.WriteAsync(buffer);
+        await stream.FlushAsync();
     }
 }

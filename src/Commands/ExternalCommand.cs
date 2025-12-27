@@ -6,7 +6,7 @@ class ExternalCommand(string name, string type) : ICommand
 
     public string Type { get; } = type;
 
-    public async Task ExecuteAsync(string[] args, ExecContext context)
+    public async Task ExecuteAsync(string[] args, CommandContext context)
     {
         var psi = new ProcessStartInfo
         {
@@ -28,9 +28,12 @@ class ExternalCommand(string name, string type) : ICommand
         await context.Input.CopyToAsync(proc.StandardInput.BaseStream);
         proc.StandardInput.Close();
 
-        await proc.StandardOutput.BaseStream.CopyToAsync(context.Output);
-        await proc.StandardError.BaseStream.CopyToAsync(context.Error);
-        
+        using var writer = new StreamWriter(context.Output) { AutoFlush = true };
+        using var errorWriter = new StreamWriter(context.Error) { AutoFlush = true };
+
+        await proc.StandardOutput.BaseStream.CopyToAsync(writer.BaseStream);
+        await proc.StandardError.BaseStream.CopyToAsync(errorWriter.BaseStream);
+
         await proc.WaitForExitAsync();
     }
 }

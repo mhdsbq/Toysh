@@ -4,7 +4,7 @@ class Type(CommandRegistry _registry) : ICommand
 
     string ICommand.Type => CommandType.Builtin;
 
-    public async Task ExecuteAsync(string[] args, ExecContext context)
+    public async Task ExecuteAsync(string[] args, CommandContext context)
     {
         var commandName = args.FirstOrDefault(string.Empty);
         var command = _registry.Resolve(commandName);

@@ -4,7 +4,7 @@ class Exit : ICommand
     
     public string Type => CommandType.Builtin;
     
-    public async Task ExecuteAsync(string[] args, ExecContext context)
+    public async Task ExecuteAsync(string[] args, CommandContext context)
     {
         throw new ExitException();
     }

@@ -10,7 +10,7 @@ class Cd : ICommand
 
     private const string HomeAbbr = "~";
 
-    public async Task ExecuteAsync(string[] args, ExecContext context)
+    public async Task ExecuteAsync(string[] args, CommandContext context)
     {
         var directory = args.FirstOrDefault(string.Empty);
         var homeDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
