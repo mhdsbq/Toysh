@@ -18,9 +18,14 @@ class Program
             Console.Write("$ ");
 
             var input = new StringBuilder();
+            var prevKey = ConsoleKey.NoName;
+            var tmpPrevKey = ConsoleKey.NoName;
             while (true)
             {
                 var keyInfo = Console.ReadKey(intercept: true);
+                prevKey = tmpPrevKey;
+                tmpPrevKey = keyInfo.Key;
+
                 if (keyInfo.Key == ConsoleKey.Enter)
                 {
                     Console.WriteLine();
@@ -30,13 +35,21 @@ class Program
                 if (keyInfo.Key == ConsoleKey.Tab)
                 {
                     var searchRes = registry.Search(input.ToString());
-                    if (searchRes.Length == 0)
+
+                    if (searchRes.Length != 1)
                     {
+                        if(prevKey == ConsoleKey.Tab)
+                        {
+                            Console.WriteLine();
+                            var suggestions = string.Join("  ", searchRes.Select(c => c.Name));
+                            Console.WriteLine(suggestions);
+                            Console.Write("$ " + input.ToString());
+                            continue;
+                        }
+
                         Console.Write('\a'); // Bell character
                         continue;
                     }
-                    if (searchRes.Length > 1)
-                        continue;
 
                     // Auto-complete
                     var cmd = searchRes[0];
