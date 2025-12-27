@@ -1,3 +1,5 @@
+using System.Text;
+
 class Program
 {
     static async Task Main()
@@ -15,8 +17,41 @@ class Program
         {
             Console.Write("$ ");
 
-            var input = Console.ReadLine();
-            var tokens = lexer.Tokenize(input!);
+            var input = new StringBuilder();
+            while (true)
+            {
+                var keyInfo = Console.ReadKey(intercept: true);
+                if (keyInfo.Key == ConsoleKey.Enter)
+                {
+                    Console.WriteLine();
+                    break;
+                }
+
+                if (keyInfo.Key == ConsoleKey.Tab)
+                {
+                    var searchRes = registry.Search(input.ToString());
+                    if (searchRes.Length == 0)
+                    {
+                        Console.Write('\a'); // Bell character
+                        continue;
+                    }
+                    if (searchRes.Length > 1)
+                        continue;
+
+                    // Auto-complete
+                    var cmd = searchRes[0];
+                    var diff = cmd.Name[input.Length..] + " ";
+                    Console.Write(diff);
+                    input.Append(diff);
+
+                    continue;
+                }
+
+                input.Append(keyInfo.KeyChar);
+                Console.Write(keyInfo.KeyChar);
+            }
+
+            var tokens = lexer.Tokenize(input.ToString());
             tokens = expander.Expand(tokens);
             var node = parser.Parse(tokens);
 

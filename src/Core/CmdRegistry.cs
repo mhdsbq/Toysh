@@ -14,4 +14,11 @@ public class CommandRegistry
         return command;
     }
 
+    public ICommand[] Search(string searchTerm)
+    {
+        return _commands.Values
+            .Where(cmd => cmd.Name.StartsWith(searchTerm, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+    }
+
 }
