@@ -1,5 +1,3 @@
-using System.Text;
-
 class Program
 {
     static async Task Main()
@@ -8,6 +6,8 @@ class Program
         RegisterPathCommands(registry);
         RegisterBuiltinCommands(registry);
 
+        var autoCompleter = new AutoCompleter(registry);
+        var lineEditor = new LineEditor(autoCompleter);
         var lexer = new Lexer();
         var expander = new Expander();
         var parser = new Parser();
@@ -16,55 +16,9 @@ class Program
         while (true)
         {
             Console.Write("$ ");
+            var input = lineEditor.ReadLine();
 
-            var input = new StringBuilder();
-            var prevKey = ConsoleKey.NoName;
-            var tmpPrevKey = ConsoleKey.NoName;
-            while (true)
-            {
-                var keyInfo = Console.ReadKey(intercept: true);
-                prevKey = tmpPrevKey;
-                tmpPrevKey = keyInfo.Key;
-
-                if (keyInfo.Key == ConsoleKey.Enter)
-                {
-                    Console.WriteLine();
-                    break;
-                }
-
-                if (keyInfo.Key == ConsoleKey.Tab)
-                {
-                    var searchRes = registry.Search(input.ToString());
-
-                    if (searchRes.Length != 1)
-                    {
-                        if(prevKey == ConsoleKey.Tab)
-                        {
-                            Console.WriteLine();
-                            var suggestions = string.Join("  ", searchRes.Select(c => c.Name));
-                            Console.WriteLine(suggestions);
-                            Console.Write("$ " + input.ToString());
-                            continue;
-                        }
-
-                        Console.Write('\a'); // Bell character
-                        continue;
-                    }
-
-                    // Auto-complete
-                    var cmd = searchRes[0];
-                    var diff = cmd.Name[input.Length..] + " ";
-                    Console.Write(diff);
-                    input.Append(diff);
-
-                    continue;
-                }
-
-                input.Append(keyInfo.KeyChar);
-                Console.Write(keyInfo.KeyChar);
-            }
-
-            var tokens = lexer.Tokenize(input.ToString());
+            var tokens = lexer.Tokenize(input);
             tokens = expander.Expand(tokens);
             var node = parser.Parse(tokens);
 
