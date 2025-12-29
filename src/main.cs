@@ -40,6 +40,7 @@ class Program
         registry.Register(new Type(registry));
         registry.Register(new Pwd());
         registry.Register(new Cd());
+        registry.Register(new History());
     }
 
     private static void RegisterPathCommands(CommandRegistry registry)
