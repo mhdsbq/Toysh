@@ -16,7 +16,6 @@ class Program
 
         while (true)
         {
-            Console.Write("$ ");
             var input = lineEditor.ReadLine();
 
             var tokens = lexer.Tokenize(input);
