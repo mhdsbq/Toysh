@@ -24,7 +24,7 @@ class AutoCompleter
         {
             // Autocomplete common prefix
             var prefixDiff = commonPrefix[input.Length..];
-            if (prefixDiff is not "")
+            if (prefixDiff.Length > 0)
             {
                 inputBuffer.Append(prefixDiff);
                 Console.Write(prefixDiff);
@@ -35,6 +35,7 @@ class AutoCompleter
             if (prevKey is not ConsoleKey.Tab)
             {
                 Console.Write('\a');
+                return;
             }
 
             // Show options.

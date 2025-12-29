@@ -25,14 +25,23 @@ class ExternalCommand(string name, string type) : ICommand
 
         using var proc = Process.Start(psi)!;
 
-        await context.Input.CopyToAsync(proc.StandardInput.BaseStream);
-        proc.StandardInput.Close();
+        FileLogger.Log($"Executing external command: {Name}");
 
-        using var writer = new StreamWriter(context.Output, leaveOpen: true) { AutoFlush = true };
-        using var errorWriter = new StreamWriter(context.Error, leaveOpen: true) { AutoFlush = true };
+        var inputTask = context.Input.CopyToAsync(proc.StandardInput.BaseStream)
+        .ContinueWith(_ =>
+        {
+            proc.StandardInput.Close();
+            FileLogger.Log($"Finished writing to standard input of: {Name}");
+        });
 
-        await proc.StandardOutput.BaseStream.CopyToAsync(writer.BaseStream);
-        await proc.StandardError.BaseStream.CopyToAsync(errorWriter.BaseStream);
+
+        await Task.WhenAll(
+            StreamUtils.PipeBytes(proc.StandardOutput.BaseStream, context.Output),
+            StreamUtils.PipeBytes(proc.StandardError.BaseStream, context.Error),
+            inputTask
+        );
+
+        FileLogger.Log($"Finished piping output and error of: {Name}");
 
         await proc.WaitForExitAsync();
     }

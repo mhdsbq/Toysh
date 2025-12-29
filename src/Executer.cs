@@ -1,3 +1,5 @@
+using System.IO.Pipelines;
+
 public class CommandContext
 {
     public Stream Input { get; set; } = new MemoryStream();
@@ -76,27 +78,27 @@ class Executer
         return 0;
     }
 
-    private async Task<int> RunPipeNode(PipeNode pipe)
+    private async Task<int> RunPipeNode(PipeNode pipeNode)
     {
-        using var ms = new MemoryStream();
+        var pipe = new Pipe();
         var leftContext = new CommandContext
         {
-            Output = ms
+            Output = pipe.Writer.AsStream(),
         };
 
-        await RunCommandNode((CommandNode)pipe.Left, leftContext);
-
-        ms.Seek(0, SeekOrigin.Begin);
-
+        var left = RunCommandNode((CommandNode)pipeNode.Left, leftContext).ContinueWith(_ => pipe.Writer.Complete());
         var rightContext = new CommandContext
         {
-            Input = ms,
+            Input = pipe.Reader.AsStream(),
             Output = Console.OpenStandardOutput(),
             Error = Console.OpenStandardError()
         };
 
-        await RunCommandNode((CommandNode)pipe.Right, rightContext);
+        var right = RunCommandNode((CommandNode)pipeNode.Right, rightContext);
 
+        await Task.WhenAll(left, right);
+        await pipe.Reader.CompleteAsync();
+        await pipe.Writer.CompleteAsync();
         return 0;
     }
 }
