@@ -3,15 +3,16 @@ class Program
     static async Task Main()
     {
         var registry = new CommandRegistry();
-        RegisterPathCommands(registry);
-        RegisterBuiltinCommands(registry);
-
+        var historyStore = new HistoryStore();
         var autoCompleter = new AutoCompleter(registry);
-        var lineEditor = new LineEditor(autoCompleter);
+        var lineEditor = new LineEditor(autoCompleter, historyStore);
         var lexer = new Lexer();
         var expander = new Expander();
         var parser = new Parser();
         var executer = new Executer(registry);
+
+        RegisterPathCommands(registry);
+        RegisterBuiltinCommands(registry, historyStore);
 
         while (true)
         {
@@ -33,23 +34,21 @@ class Program
         }
     }
 
-    private static void RegisterBuiltinCommands(CommandRegistry registry)
+    private static void RegisterBuiltinCommands(CommandRegistry registry, HistoryStore historyStore)
     {
         registry.Register(new Exit());
         registry.Register(new Echo());
         registry.Register(new Type(registry));
         registry.Register(new Pwd());
         registry.Register(new Cd());
-        registry.Register(new History());
+        registry.Register(new History(historyStore));
     }
 
     private static void RegisterPathCommands(CommandRegistry registry)
     {
         var path = Environment.GetEnvironmentVariable("PATH");
         if (path is null or "")
-        {
             return;
-        }
 
         var dirs = path.Split(Path.PathSeparator);
         var executableFiles = dirs.SelectMany(FileUtils.GetExecutableFiles);

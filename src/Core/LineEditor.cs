@@ -1,6 +1,6 @@
 using System.Text;
 
-class LineEditor(AutoCompleter autoCompleter)
+class LineEditor(AutoCompleter autoCompleter, HistoryStore historyStore)
 {
     public string ReadLine()
     {
@@ -13,7 +13,11 @@ class LineEditor(AutoCompleter autoCompleter)
             {
                 case ConsoleKey.Enter:
                     Console.WriteLine();
-                    return inputBuffer.ToString();
+
+                    var line = inputBuffer.ToString();
+                    historyStore.Add(line);
+                    
+                    return line;
 
                 case ConsoleKey.Tab:
                     autoCompleter.AutoComplete(inputBuffer, prevKey);
