@@ -6,11 +6,13 @@ class History(HistoryStore historyStore) : ICommand
     public string Type => CommandType.Builtin;
     public async Task ExecuteAsync(string[] args, CommandContext context)
     {
-        var history = historyStore.Get();
-        for(var i = 0; i< history.Count; i++)
+        var n = args.FirstOrDefault("500");
+
+        var (history, startIndex) = historyStore.Get(int.Parse(n));
+        for (var i = 0; i < history.Count; i++)
         {
-            await context.Output.WriteStringAsync($" {i+1}  {history[i]}");
+            await context.Output.WriteStringAsync($" {startIndex + i + 1}  {history[i]}");
         }
-        
+
     }
 }

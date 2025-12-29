@@ -1,3 +1,4 @@
+record HistorySegment(IReadOnlyList<string> History, int StartIndex);
 
 class HistoryStore
 {
@@ -9,9 +10,11 @@ class HistoryStore
         _history.Add(line);
     }
 
-    public IReadOnlyList<string> Get()
+    public HistorySegment Get(int last = 500)
     {
-        return _history.AsReadOnly();
+        var start = Math.Max(0, _history.Count - last);
+        var history = _history[start..].AsReadOnly();
+        return new HistorySegment(history, start);
     }
 
     public void Load() { }
