@@ -20,11 +20,11 @@ class Program
 
             var tokens = lexer.Tokenize(input);
             tokens = expander.Expand(tokens);
-            var node = parser.Parse(tokens);
+            var ast = parser.Parse(tokens);
 
             try
             {
-                await executer.Execute(node);
+                await executer.Execute(ast);
             }
             catch (ExitException)
             {
