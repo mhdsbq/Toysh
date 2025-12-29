@@ -16,14 +16,15 @@ class Executer
         _registry = registry;
     }
 
-    public async Task<int> Execute(AstNode node)
+    public async Task<int> Execute(AstNode node, CommandContext? context = default)
     {
+        context ??= new CommandContext();
 
         var exitCode = node switch
         {
-            CommandNode cn => await RunCommandNode(cn),
-            RedirectNode rn => await RunRedirectNode(rn),
-            PipeNode pn => await RunPipeNode(pn),
+            CommandNode cn => await RunCommandNode(cn, context),
+            RedirectNode rn => await RunRedirectNode(rn, context),
+            PipeNode pn => await RunPipeNode(pn, context),
             _ => throw new Exception()
         };
 
@@ -45,12 +46,11 @@ class Executer
         return 0;
     }
 
-    private async Task<int> RunRedirectNode(RedirectNode redirect)
+    private async Task<int> RunRedirectNode(RedirectNode redirect, CommandContext context)
     {
         var fileMode = redirect.Append ? FileMode.Append : FileMode.Create;
         var fileStream = new FileStream(redirect.File, fileMode, FileAccess.Write);
 
-        var context = new CommandContext();
         switch (redirect.Fd)
         {
             case FileDescriptor.Stdin:
@@ -66,39 +66,30 @@ class Executer
                 throw new Exception("Invalid file descriptor");
         }
 
-        // Run the command
-        if (redirect.Left is CommandNode cmdNode)
-        {
-            await RunCommandNode(cmdNode, context);
-        }
-        else if (redirect.Left is RedirectNode redirectNode)
-        {
-            await RunRedirectNode(redirectNode);
-        }
-        return 0;
+        return await Execute(redirect.Left, context);
     }
 
-    private async Task<int> RunPipeNode(PipeNode pipeNode)
+    private async Task<int> RunPipeNode(PipeNode pipeNode, CommandContext inputContext)
     {
         var pipe = new Pipe();
         var leftContext = new CommandContext
         {
+            Input = inputContext.Input,
             Output = pipe.Writer.AsStream(),
         };
 
-        var left = RunCommandNode((CommandNode)pipeNode.Left, leftContext).ContinueWith(_ => pipe.Writer.Complete());
         var rightContext = new CommandContext
         {
             Input = pipe.Reader.AsStream(),
-            Output = Console.OpenStandardOutput(),
-            Error = Console.OpenStandardError()
+            Output = inputContext.Output,
+            Error = inputContext.Error
         };
 
-        var right = RunCommandNode((CommandNode)pipeNode.Right, rightContext);
+        var left = Execute(pipeNode.Left, leftContext).ContinueWith(_ => pipe.Writer.Complete());
+        var right = Execute(pipeNode.Right, rightContext);
 
         await Task.WhenAll(left, right);
         await pipe.Reader.CompleteAsync();
-        await pipe.Writer.CompleteAsync();
         return 0;
     }
 }
