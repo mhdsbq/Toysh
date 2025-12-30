@@ -1,8 +1,7 @@
 record HistorySegment(IReadOnlyList<string> History, int StartIndex);
 
-class HistoryStore
+class HistoryStore(string historyFile)
 {
-
     private readonly List<string> _history = [];
     private int cursor = 0;
     private int appendCursor = 0;
@@ -30,9 +29,15 @@ class HistoryStore
         return cursor > 0 ? _history[--cursor] : null;
     }
 
-    public void Load() { }
+    public async Task Load()
+    {
+        await LoadFromFileAsync(historyFile);
+    }
 
-    public void Save() { }
+    public async Task Save()
+    {
+        await SaveToFileAsync(historyFile);
+    }
 
     public async Task LoadFromFileAsync(string filePath)
     {
@@ -40,10 +45,10 @@ class HistoryStore
             return;
 
         using var reader = new StreamReader(filePath);
-        while (!reader.EndOfStream)
+        string? line;
+        while ((line = await reader.ReadLineAsync()) != null)
         {
-            var line = await reader.ReadLineAsync();
-            if (line is null or "")
+            if (line is "")
                 continue;
 
             Add(line);

@@ -2,8 +2,10 @@ class Program
 {
     static async Task Main()
     {
+        var historyFile = Environment.GetEnvironmentVariable("HISTFILE") ?? "h";
+
         var registry = new CommandRegistry();
-        var historyStore = new HistoryStore();
+        var historyStore = new HistoryStore(historyFile);
         var autoCompleter = new AutoCompleter(registry);
         var lineEditor = new LineEditor(autoCompleter, historyStore);
         var lexer = new Lexer();
@@ -13,6 +15,7 @@ class Program
 
         RegisterPathCommands(registry);
         RegisterBuiltinCommands(registry, historyStore);
+        await historyStore.Load();
 
         while (true)
         {
