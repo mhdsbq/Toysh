@@ -5,6 +5,7 @@ class HistoryStore
 
     private readonly List<string> _history = [];
     private int cursor = 0;
+    private int appendCursor = 0;
 
     public void Add(string line)
     {
@@ -53,10 +54,11 @@ class HistoryStore
     {
         if (append)
         {
-            await File.AppendAllLinesAsync(filePath, _history);
+            await File.AppendAllLinesAsync(filePath, _history[appendCursor..]);
+            appendCursor = _history.Count;
             return;
         }
-        
+
         await File.WriteAllLinesAsync(filePath, _history);
     }
 }

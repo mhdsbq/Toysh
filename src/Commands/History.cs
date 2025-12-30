@@ -34,6 +34,19 @@ class History(HistoryStore historyStore) : ICommand
             return;
         }
 
+        // Append
+        if (flags.Contains("a"))
+        {
+            if (positional.Length > 0)
+            {
+                await historyStore.SaveToFileAsync(positional[0], true);
+                return;
+            }
+
+            historyStore.Save();
+            return;
+        }
+
         var n = positional.FirstOrDefault("500");
         if (int.TryParse(n, out int last))
         {
