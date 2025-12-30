@@ -6,13 +6,45 @@ class History(HistoryStore historyStore) : ICommand
     public string Type => CommandType.Builtin;
     public async Task ExecuteAsync(string[] args, CommandContext context)
     {
-        var n = args.FirstOrDefault("500");
+        var (positional, flags, options) = ArgsParser.Parse(args);
 
-        var (history, startIndex) = historyStore.Get(int.Parse(n));
-        for (var i = 0; i < history.Count; i++)
+        // Write
+        if (flags.Contains("w"))
         {
-            await context.Output.WriteStringAsync($" {startIndex + i + 1}  {history[i]}");
+            if (positional.Length > 0)
+            {
+                await historyStore.SaveToFileAsync(positional[0]);
+                return;
+            }
+
+            historyStore.Save();
+            return;
         }
 
+        // Read
+        if (flags.Contains("r"))
+        {
+            if (positional.Length > 0)
+            {
+                await historyStore.LoadFromFileAsync(positional[0]);
+                return;
+            }
+
+            historyStore.Load();
+            return;
+        }
+
+        var n = positional.FirstOrDefault("500");
+        if (int.TryParse(n, out int last))
+        {
+            await PrintRangeAsync(context.Output, last);
+        }
+    }
+
+    private async Task PrintRangeAsync(Stream output, int last)
+    {
+        var (history, startIndex) = historyStore.Get(last);
+        for (var i = 0; i < history.Count; i++)
+            await output.WriteStringAsync($" {startIndex + i + 1}  {history[i]}");
     }
 }

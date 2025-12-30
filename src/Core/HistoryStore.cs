@@ -32,4 +32,31 @@ class HistoryStore
     public void Load() { }
 
     public void Save() { }
+
+    public async Task LoadFromFileAsync(string filePath)
+    {
+        if (!File.Exists(filePath))
+            return;
+
+        using var reader = new StreamReader(filePath);
+        while (!reader.EndOfStream)
+        {
+            var line = await reader.ReadLineAsync();
+            if (line is null or "")
+                continue;
+
+            Add(line);
+        }
+    }
+
+    public async Task SaveToFileAsync(string filePath, bool append = false)
+    {
+        if (append)
+        {
+            await File.AppendAllLinesAsync(filePath, _history);
+            return;
+        }
+        
+        await File.WriteAllLinesAsync(filePath, _history);
+    }
 }
