@@ -3,17 +3,13 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net9.0</TargetFramework>
-    <RootNamespace>codecrafters-shell</RootNamespace>
+    <RootNamespace>Toysh</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="Codecrafters.Shell.Tests" />
-  </ItemGroup>
-
-  <ItemGroup>
+  <!-- <ItemGroup>
     <Compile Remove="test/**/*.cs" />
-  </ItemGroup>
+  </ItemGroup> -->
 
 </Project>
