@@ -17,7 +17,7 @@ class History(HistoryStore historyStore) : ICommand
                 return;
             }
 
-            historyStore.Save();
+            await historyStore.Save();
             return;
         }
 
@@ -30,7 +30,7 @@ class History(HistoryStore historyStore) : ICommand
                 return;
             }
 
-            historyStore.Load();
+            await historyStore.Load();
             return;
         }
 
@@ -43,7 +43,7 @@ class History(HistoryStore historyStore) : ICommand
                 return;
             }
 
-            historyStore.Save();
+            await historyStore.Save();
             return;
         }
 

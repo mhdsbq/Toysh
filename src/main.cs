@@ -31,6 +31,7 @@ class Program
             }
             catch (ExitException)
             {
+                await historyStore.Save();
                 return;
             }
         }
