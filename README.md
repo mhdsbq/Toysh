@@ -1,41 +1,155 @@
-[![progress-banner](https://backend.codecrafters.io/progress/shell/a1dc1094-df8d-4dda-89fc-71cc3e237367)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# Toysh - A POSIX Shell Implementation in C#
 
-This is a starting point for C# solutions to the
-["Build Your Own Shell" Challenge](https://app.codecrafters.io/courses/shell/overview).
+A lightweight, feature-rich shell implementation built in C# targeting .NET 9.0. Toysh provides a functional command-line interface with built-in commands, external command execution, and advanced shell features like history management, auto-completion, and line editing.
 
-In this challenge, you'll build your own POSIX compliant shell that's capable of
-interpreting shell commands, running external programs and builtin commands like
-cd, pwd, echo and more. Along the way, you'll learn about shell command parsing,
-REPLs, builtin commands, and more.
+## Features
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+### Core Functionality
+- **Command Execution**: Execute both built-in and external commands from your system's PATH
+- **Interactive Shell**: Full-featured REPL with prompt and line editing capabilities
+- **Command Parsing**: Sophisticated lexer, expander, and parser for processing shell input
+- **Error Handling**: Graceful error management with proper exit codes
 
-# Passing the first stage
+### Built-in Commands
+- **`echo`** - Display text output
+- **`pwd`** - Print working directory
+- **`cd`** - Change directory
+- **`exit`** - Exit the shell
+- **`type`** - Show command type (builtin or external)
+- **`history`** - Access command history with read/write capabilities
 
-The entry point for your `shell` implementation is in `src/main.cs`. Study and
-uncomment the relevant code, and push your changes to pass the first stage:
+### Advanced Features
+- **Auto-completion** - Intelligent command and path auto-completion
+- **Command History** - Persistent history storage with load/save functionality
+- **Line Editor** - Rich line editing experience with history navigation
+- **Argument Parsing** - Sophisticated argument parser supporting flags and options
+- **External Commands** - Full PATH resolution and execution of system commands
+- **Variable Expansion** - Support for variable expansion in commands
 
-```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+## Project Structure
+
+```
+src/
+├── main.cs                 # Entry point and shell initialization
+├── Commands/               # Built-in command implementations
+│   ├── Echo.cs
+│   ├── Exit.cs
+│   ├── Pwd.cs
+│   ├── Cd.cs
+│   ├── Type.cs
+│   ├── History.cs
+│   └── ExternalCommand.cs
+├── Core/                   # Core shell infrastructure
+│   ├── CmdRegistry.cs      # Command registry and lookup
+│   ├── Executer.cs         # Command execution engine
+│   ├── LineEditor.cs       # Interactive line editing
+│   ├── AutoCompleter.cs    # Auto-completion logic
+│   ├── HistoryStore.cs     # Command history management
+│   ├── Lexer.cs            # Tokenization
+│   ├── Expander.cs         # Variable expansion
+│   ├── Parser.cs           # AST generation
+│   ├── Consts/             # Constants
+│   ├── Enums/              # Enumerations
+│   ├── Exceptions/         # Custom exceptions
+│   ├── Interfaces/         # Core interfaces (ICommand, IOperator)
+│   └── Types/              # AST types (Token, AstNode)
+├── Parser/                 # Parsing components
+├── Utils/                  # Utility functions
+│   ├── ArgsParser.cs       # Command-line argument parsing
+│   ├── FileUtils.cs        # File system utilities
+│   ├── StreamUtils.cs      # Stream operations
+│   ├── Logger.cs           # Logging utilities
+│   └── AstLogger.cs        # AST debugging
 ```
 
-Time to move on to the next stage!
+## Getting Started
 
-# Stage 2 & beyond
+### Prerequisites
+- .NET 9.0 SDK
+- macOS, Linux, or Windows
 
-Note: This section is for stages 2 and beyond.
+### Building
 
-1. Ensure you have `dotnet (9.0)` installed locally
-1. Run `./your_program.sh` to run your program, which is implemented in
-   `src/main.cs`.
-1. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+```bash
+dotnet build
+```
+
+### Running
+
+```bash
+dotnet run
+```
+
+The shell will start in interactive mode and display a prompt awaiting user input.
+
+### Running Built Executables
+
+Compiled binaries are available in:
+- Debug mode: `bin/Debug/net9.0/Toysh`
+- Release mode: `bin/Release/net9.0/Toysh`
+
+## Architecture
+
+### Command Execution Flow
+1. **Lexer** tokenizes the user input
+2. **Expander** handles variable expansion
+3. **Parser** constructs an Abstract Syntax Tree (AST)
+4. **Executer** traverses the AST and executes commands
+5. Commands are resolved via the **CommandRegistry** and executed
+
+### Line Editing
+The **LineEditor** provides:
+- Real-time input feedback
+- History navigation (up/down arrows)
+- Auto-completion suggestions
+- Standard editing keybindings
+
+### Command Registry
+The **CmdRegistry** maintains two types of commands:
+- **Built-in Commands**: Implemented as `ICommand` instances (echo, pwd, cd, etc.)
+- **External Commands**: System executables discovered via PATH resolution
+
+## Configuration
+
+Environment variables:
+- `HISTFILE` - Specifies the history file location (default: `h`)
+
+## Development
+
+### Adding New Built-in Commands
+1. Create a new class in `src/Commands/` implementing `ICommand`
+2. Implement required members: `Name`, `Type`, `ExecuteAsync()`
+3. Register the command in `Program.cs` via `RegisterBuiltinCommands()`
+
+### Example:
+```csharp
+class MyCommand : ICommand
+{
+    public string Name => "mycommand";
+    public string Type => CommandType.Builtin;
+
+    public async Task ExecuteAsync(string[] args, CommandContext context)
+    {
+        await context.Output.WriteStringAsync("Hello from mycommand!");
+    }
+}
+```
+
+## Testing
+
+Run unit tests with:
+```bash
+dotnet test
+```
+
+## Logging & Debugging
+
+The project includes logging utilities:
+- `Logger.cs` - General logging
+- `AstLogger.cs` - AST debugging and visualization
 
 
-# Things learned
-- AST parsing
-- Lexer
-- REPL
-- Streams and pipes
+## Codecrafters
+
+This project is part of the CodeCrafters challenge platform.
+https://app.codecrafters.io/courses/shell/overview
